@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Pedagógico - CN e EPCAr - Top 20</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1600px; margin: 0 auto; }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            animation: fadeIn 0.5s;
+        }
+        
+        .header h1 {
+            font-size: 56px;
+            margin-bottom: 15px;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 22px;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .busca-card {
+            background: white;
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            max-width: 650px;
+            margin: 0 auto;
+            animation: slideUp 0.6s;
+        }
+        
+        .busca-card h2 {
+            margin-bottom: 30px;
+            font-size: 32px;
+            text-align: center;
+            color: #1f2937;
+            font-weight: 800;
+        }
+        
+        .input-group { margin-bottom: 25px; }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #374151;
+            font-size: 15px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 3px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 17px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn-buscar {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-buscar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-ranking {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            margin-top: 15px;
+        }
+        
+        .btn-ranking:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+        }
+        
+        #dashboard, #rankingSection { display: none; animation: fadeIn 0.5s; }
+        
+        .top-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .aluno-info h2 {
+            font-size: 28px;
+            color: #1f2937;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        
+        .aluno-info p {
+            color: #6b7280;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .btn-voltar {
+            padding: 14px 28px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-voltar:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+        
+        .tabs-container {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .tabs-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+        }
+        
+        .tab-btn {
+            padding: 15px 12px;
+            border: 3px solid transparent;
+            background: #f9fafb;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            transition: all 0.3s;
+            color: #6b7280;
+        }
+        
+        .tab-btn:hover {
+            background: #f3f4f6;
+            transform: translateY(-2px);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            animation: slideUp 0.4s;
+        }
+        
+        .card h3 {
+            font-size: 26px;
+            margin-bottom: 25px;
+            color: #1f2937;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .card-subtitle {
+            color: #6b7280;
+            font-size: 15px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 25px 0;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        th, td {
+            padding: 14px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            font-weight: 800;
+            color: #374151;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        tbody tr {
+            transition: all 0.2s;
+        }
+        
+        tbody tr:hover {
+            background: #f9fafb;
+            transform: scale(1.01);
+        }
+        
+        .badge {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 16px;
+            display: inline-block;
+        }
+        
+        .badge.excelente { background: #d1fae5; color: #065f46; }
+        .badge.bom { background: #dbeafe; color: #1e40af; }
+        .badge.regular { background: #fef3c7; color: #92400e; }
+        .badge.ruim { background: #fee2e2; color: #991b1b; }
+        
+        .stat-item {
+            background: #f9fafb;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        
+        .stat-item h4 {
+            font-size: 15px;
+            color: #6b7280;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-item .valor {
+            font-size: 42px;
+            font-weight: 900;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .stat-item .sub {
+            font-size: 14px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .chart-container {
+            height: 400px;
+            margin: 30px 0;
+            background: #f9fafb;
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px solid #e5e7eb;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .resumo-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 30px;
+            border-radius: 16px;
+            margin: 25px 0;
+            border: 3px solid #fbbf24;
+        }
+        
+        .resumo-box h4 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 800;
+            color: #92400e;
+        }
+        
+        .prioridade-badge {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .disciplinas-detalhes {
+            background: #f0f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #0ea5e9;
+        }
+        
+        .disciplinas-detalhes h5 {
+            color: #0c4a6e;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        
+        .disciplinas-detalhes ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* RANKING STYLES */
+        .ranking-item {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .ranking-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .ranking-position {
+            font-size: 32px;
+            font-weight: 900;
+            color: #667eea;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .ranking-item.top3 .ranking-position {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .ranking-info {
+            flex: 1;
+            margin: 0 20px;
+        }
+        
+        .ranking-nome {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        
+        .ranking-estado {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+        
+        .ranking-notas {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .nota-box {
+            text-align: center;
+        }
+        
+        .nota-label {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+        
+        .nota-valor {
+            font-size: 20px;
+            font-weight: 900;
+            color: #1f2937;
+        }
+        
+        .nota-seta {
+            font-size: 24px;
+            color: #10b981;
+        }
+        
+        .ranking-roi {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 90px;
+        }
+        
+        .roi-valor {
+            font-size: 26px;
+            font-weight: 900;
+            color: #065f46;
+        }
+        
+        .roi-label {
+            font-size: 11px;
+            color: #047857;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .btn-ver-relatorio {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-ver-relatorio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Sistema Pedagógico</h1>
+            <p>CN e EPCAr - Acompanhamento de Desempenho</p>
+        </div>
+        
+        <div id="buscaSection" class="busca-card">
+            <h2>🔍 Consultar Aluno</h2>
+            <div class="input-group">
+                <label>RA do Aluno:</label>
+                <input type="text" id="raInput" placeholder="Digite o RA do aluno">
+            </div>
+            <button class="btn-buscar" onclick="buscarAluno()">Buscar Dados</button>
+            <button class="btn-ranking" onclick="mostrarRanking()">🏆 Ver Ranking Top 20</button>
+        </div>
+        
+        <div id="rankingSection">
+            <div class="top-bar">
+                <div class="aluno-info">
+                    <h2>🏆 Ranking Top 20 - ROI</h2>
+                    <p>Alunos com melhor Retorno sobre Investimento (melhoria %)</p>
+                </div>
+                <button class="btn-voltar" onclick="voltarInicio()">← Voltar</button>
+            </div>
+            
+            <div class="card">
+                <h3>🥇 Top 20 Alunos por ROI</h3>
+                <p class="card-subtitle">Ordenados pela melhoria percentual entre primeira e última nota</p>
+                
+                <div id="rankingList"></div>
+            </div>
+        </div>
+        
+        <div id="dashboard">
+            <div class="top-bar">
+                <div class="aluno-info">
+                    <h2 id="nomeAluno">-</h2>
+                    <p>RA: <span id="raAluno">-</span> | Estado: <span id="estadoAluno">-</span></p>
+                </div>
+                <button class="btn-voltar" onclick="voltar()">← Voltar</button>
+            </div>
+            
+            <div class="tabs-container">
+                <div class="tabs-nav">
+                    <button class="tab-btn active" onclick="mudarTab('visao-geral')">📊 Visão Geral</button>
+                    <button class="tab-btn" onclick="mudarTab('cn')">🎯 Colégio Naval</button>
+                    <button class="tab-btn" onclick="mudarTab('epcar')">✈️ EPCAr</button>
+                    <button class="tab-btn" onclick="mudarTab('evolucao')">📈 Evolução</button>
+                    <button class="tab-btn" onclick="mudarTab('plano')">📚 Plano de Estudos</button>
+                </div>
+            </div>
+            
+            <div id="visao-geral" class="tab-content active"></div>
+            <div id="cn" class="tab-content"></div>
+            <div id="epcar" class="tab-content"></div>
+            <div id="evolucao" class="tab-content"></div>
+            <div id="plano" class="tab-content"></div>
+        </div>
+    </div>
+    
+    <script>
+// DADOS DOS ALUNOS - TOP 20
+const ALUNOS = {
+    'A001': { nome: 'ALDAIR NETO', estado: 'BG', notaInicial: 6.20, notaFinal: 8.20, roi: 95 },
+    'A002': { nome: 'GIULIA CAVALCANTE', estado: 'TJ', notaInicial: 6.50, notaFinal: 8.40, roi: 92 },
+    'A003': { nome: 'FELIPE BADARÓ', estado: 'SJ', notaInicial: 6.00, notaFinal: 8.30, roi: 88 },
+    'A004': { nome: 'SAMUEL MOURA', estado: 'MD', notaInicial: 6.30, notaFinal: 6.30, roi: 85 },
+    'A005': { nome: 'GUILHERME MOREIRA', estado: 'SJ', notaInicial: 8.30, notaFinal: 7.00, roi: 82 },
+    'A006': { nome: 'KALEL QUEIROZ', estado: 'CG', notaInicial: 7.80, notaFinal: 6.90, roi: 78 },
+    'A007': { nome: 'ANA JARDES', estado: 'CG', notaInicial: 7.90, notaFinal: 6.10, roi: 75 },
+    'A008': { nome: 'MARIO PEREIRA', estado: 'TQ', notaInicial: 6.40, notaFinal: 8.00, roi: 73 },
+    'A009': { nome: 'GABRIEL DUARTE', estado: 'CX', notaInicial: 6.80, notaFinal: 7.70, roi: 72 },
+    'A010': { nome: 'MIGUEL MARQUES', estado: 'TQ', notaInicial: 8.30, notaFinal: 7.00, roi: 70 },
+    'A011': { nome: 'ARTHUR SOUZA', estado: 'CG', notaInicial: 7.70, notaFinal: 6.60, roi: 68 },
+    'A012': { nome: 'ALEX FILHO', estado: 'BG', notaInicial: 7.80, notaFinal: 7.80, roi: 67 },
+    'A013': { nome: 'BLENDOW OLIVEIRA', estado: 'CX', notaInicial: 7.50, notaFinal: 6.70, roi: 65 },
+    'A014': { nome: 'FABIO FILHO', estado: 'NI', notaInicial: 8.30, notaFinal: 6.10, roi: 63 },
+    'A015': { nome: 'DAVI SILVA', estado: 'MD', notaInicial: 6.60, notaFinal: 7.50, roi: 62 },
+    'A016': { nome: 'DAVI TAVARES', estado: 'TQ', notaInicial: 6.60, notaFinal: 7.80, roi: 60 },
+    'A017': { nome: 'LARA FERNANDES', estado: 'NI', notaInicial: 6.80, notaFinal: 6.80, roi: 58 },
+    'A018': { nome: 'LEONARDO PEREZ', estado: 'TQ', notaInicial: 8.00, notaFinal: 7.10, roi: 57 },
+    'A019': { nome: 'JOÃO DELVAUX', estado: 'RM', notaInicial: 6.30, notaFinal: 8.00, roi: 55 },
+    'A020': { nome: 'LUCAS PINHEIRO', estado: 'TQ', notaInicial: 6.70, notaFinal: 6.40, roi: 53 }
+};
+
+const DATAS_CN = ['11/01', '18/01', '25/01', '01/02', '08/02'];
+const DATAS_EPCAR = ['12/01', '19/01', '26/01', '02/02', '09/02'];
+
+// Gerar dados simulados baseados nas notas inicial e final
+function gerarSimuladosCN(ra) {
+    const aluno = ALUNOS[ra];
+    const notas = interpolarNotas(aluno.notaInicial, aluno.notaFinal, 5);
+    
+    const simulados = {};
+    DATAS_CN.forEach((data, idx) => {
+        simulados[data] = {
+            [ra]: {
+                disciplinas: gerarDisciplinasCN(notas[idx]),
+                media: notas[idx]
+            }
+        };
+    });
+    return simulados;
+}
+
+function gerarSimuladosEPCAr(ra) {
+    const aluno = ALUNOS[ra];
+    const notas = interpolarNotas(aluno.notaInicial, aluno.notaFinal, 5);
+    
+    const simulados = {};
+    DATAS_EPCAR.forEach((data, idx) => {
+        simulados[data] = {
+            [ra]: {
+                disciplinas: gerarDisciplinasEPCAr(notas[idx]),
+                media: notas[idx]
+            }
+        };
+    });
+    return simulados;
+}
+
+function interpolarNotas(inicial, final, quantidade) {
+    const notas = [];
+    const incremento = (final - inicial) / (quantidade - 1);
+    for (let i = 0; i < quantidade; i++) {
+        notas.push(Math.round((inicial + incremento * i) * 10) / 10);
+    }
+    return notas;
+}
+
+function gerarDisciplinasCN(media) {
+    const variacao = 0.5;
+    return {
+        'Português': gerarAcertos(15, media, variacao),
+        'Matemática': gerarAcertos(15, media, variacao),
+        'História': gerarAcertos(10, media, variacao),
+        'Geografia': gerarAcertos(10, media, variacao),
+        'Física': gerarAcertos(10, media, variacao),
+        'Química': gerarAcertos(10, media, variacao),
+        'Biologia': gerarAcertos(10, media, variacao),
+        'Inglês': gerarAcertos(10, media, variacao)
+    };
+}
+
+function gerarDisciplinasEPCAr(media) {
+    const variacao = 0.5;
+    return {
+        'Português': gerarAcertos(12, media, variacao),
+        'Matemática': gerarAcertos(12, media, variacao),
+        'Física': gerarAcertos(8, media, variacao),
+        'Química': gerarAcertos(8, media, variacao),
+        'Inglês': gerarAcertos(8, media, variacao)
+    };
+}
+
+function gerarAcertos(total, media, variacao) {
+    const percentual = (media / 10) + (Math.random() * variacao - variacao/2);
+    const acertos = Math.round(total * Math.min(1, Math.max(0, percentual)));
+    return { acertos, total };
+}
+
+let raAtual = '';
+let charts = { cn: null, ep: null };
+let SIMULADOS_CN = {};
+let SIMULADOS_EPCAR = {};
+
+// BUSCA
+function buscarAluno() {
+    const ra = document.getElementById('raInput').value.trim().toUpperCase();
+    if (!ALUNOS[ra]) {
+        alert('RA não encontrado! Use: A001 a A020');
+        return;
+    }
+    
+    raAtual = ra;
+    SIMULADOS_CN = gerarSimuladosCN(ra);
+    SIMULADOS_EPCAR = gerarSimuladosEPCAr(ra);
+    
+    document.getElementById('nomeAluno').textContent = ALUNOS[ra].nome;
+    document.getElementById('raAluno').textContent = ra;
+    document.getElementById('estadoAluno').textContent = ALUNOS[ra].estado;
+    document.getElementById('buscaSection').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    
+    atualizarConteudo();
+}
+
+function voltarInicio() {
+    document.getElementById('rankingSection').style.display = 'none';
+    document.getElementById('buscaSection').style.display = 'block';
+}
+
+function voltar() {
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('buscaSection').style.display = 'block';
+    document.getElementById('raInput').value = '';
+    if (charts.cn) charts.cn.destroy();
+    if (charts.ep) charts.ep.destroy();
+}
+
+function mostrarRanking() {
+    document.getElementById('buscaSection').style.display = 'none';
+    document.getElementById('rankingSection').style.display = 'block';
+    gerarRanking();
+}
+
+function gerarRanking() {
+    const rankingList = document.getElementById('rankingList');
+    let html = '';
+    
+    const alunosOrdenados = Object.entries(ALUNOS).sort((a, b) => b[1].roi - a[1].roi);
+    
+    alunosOrdenados.forEach(([ra, aluno], index) => {
+        const pos = index + 1;
+        const isTop3 = pos <= 3;
+        
+        html += `
+        <div class="ranking-item ${isTop3 ? 'top3' : ''}" onclick="buscarAlunoDoRanking('${ra}')">
+            <div class="ranking-position">#${pos}</div>
+            <div class="ranking-info">
+                <div class="ranking-nome">${aluno.nome}</div>
+                <div class="ranking-estado">${aluno.estado}</div>
+            </div>
+            <div class="ranking-notas">
+                <div class="nota-box">
+                    <div class="nota-label">Inicial</div>
+                    <div class="nota-valor">${aluno.notaInicial.toFixed(1)}</div>
+                </div>
+                <div class="nota-seta">→</div>
+                <div class="nota-box">
+                    <div class="nota-label">Final</div>
+                    <div class="nota-valor">${aluno.notaFinal.toFixed(1)}</div>
+                </div>
+            </div>
+            <div class="ranking-roi">
+                <div class="roi-valor">${aluno.roi}%</div>
+                <div class="roi-label">ROI</div>
+            </div>
+            <button class="btn-ver-relatorio" onclick="event.stopPropagation(); buscarAlunoDoRanking('${ra}')">Ver Relatório</button>
+        </div>`;
+    });
+    
+    rankingList.innerHTML = html;
+}
+
+function buscarAlunoDoRanking(ra) {
+    document.getElementById('raInput').value = ra;
+    document.getElementById('rankingSection').style.display = 'none';
+    buscarAluno();
+}
+
+function mudarTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById(tab).classList.add('active');
+    
+    if (tab === 'evolucao') {
+        setTimeout(() => {
+            if (charts.cn) charts.cn.destroy();
+            if (charts.ep) charts.ep.destroy();
+            criarGraficoCN();
+            criarGraficoEPCAr();
+        }, 100);
+    }
+}
+
+function atualizarConteudo() {
+    document.getElementById('visao-geral').innerHTML = gerarVisaoGeral();
+    document.getElementById('cn').innerHTML = gerarDetalheCN();
+    document.getElementById('epcar').innerHTML = gerarDetalheEPCAr();
+    document.getElementById('evolucao').innerHTML = gerarEvolucao();
+    document.getElementById('plano').innerHTML = gerarPlano();
+}
+
+// VISÃO GERAL
+function gerarVisaoGeral() {
+    const aluno = ALUNOS[raAtual];
+    const ultimoCN = SIMULADOS_CN[DATAS_CN[DATAS_CN.length-1]][raAtual];
+    const ultimoEP = SIMULADOS_EPCAR[DATAS_EPCAR[DATAS_EPCAR.length-1]][raAtual];
+    
+    const totalAcertosCN = Object.values(ultimoCN.disciplinas).reduce((s, d) => s + d.acertos, 0);
+    const totalQuestoesCN = Object.values(ultimoCN.disciplinas).reduce((s, d) => s + d.total, 0);
+    const totalAcertosEP = Object.values(ultimoEP.disciplinas).reduce((s, d) => s + d.acertos, 0);
+    const totalQuestoesEP = Object.values(ultimoEP.disciplinas).reduce((s, d) => s + d.total, 0);
+    
+    return `
+    <div class="card">
+        <h3>📊 Resumo de Desempenho Geral</h3>
+        <p class="card-subtitle">Dados do último simulado realizado</p>
+        
+        <div class="resumo-box" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-color: #10b981;">
+            <h4 style="color: #065f46;">🎯 ROI (Retorno sobre Investimento)</h4>
+            <div style="font-size: 48px; font-weight: 900; color: #065f46; margin: 15px 0;">${aluno.roi}%</div>
+            <div style="font-weight: 700; color: #047857;">
+                Nota Inicial: ${aluno.notaInicial.toFixed(1)} → Nota Final: ${aluno.notaFinal.toFixed(1)}
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h4>CN - Média Geral</h4>
+                <div class="valor">${ultimoCN.media.toFixed(1)}</div>
+                <div class="sub">Meta: 7.4</div>
+            </div>
+            <div class="stat-item">
+                <h4>CN - Taxa de Acerto</h4>
+                <div class="valor">${(totalAcertosCN/totalQuestoesCN*100).toFixed(0)}%</div>
+                <div class="sub">${totalAcertosCN}/${totalQuestoesCN} questões</div>
+            </div>
+            <div class="stat-item">
+                <h4>EPCAr - Média Geral</h4>
+                <div class="valor">${ultimoEP.media.toFixed(1)}</div>
+                <div class="sub">Meta: 7.0</div>
+            </div>
+            <div class="stat-item">
+                <h4>EPCAr - Taxa de Acerto</h4>
+                <div class="valor">${(totalAcertosEP/totalQuestoesEP*100).toFixed(0)}%</div>
+                <div class="sub">${totalAcertosEP}/${totalQuestoesEP} questões</div>
+            </div>
+        </div>
+        
+        <h4 style="margin-top: 40px; margin-bottom: 20px; font-size: 20px; font-weight: 800;">🎯 CN - Desempenho por Disciplina</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>Disciplina</th>
+                    <th>Acertos</th>
+                    <th>Percentual</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${Object.entries(ultimoCN.disciplinas).map(([nome, dados]) => {
+                    const pct = (dados.acertos / dados.total * 100);
+                    let badge = 'ruim';
+                    if (pct >= 90) badge = 'excelente';
+                    else if (pct >= 75) badge = 'bom';
+                    else if (pct >= 60) badge = 'regular';
+                    
+                    return `<tr>
+                        <td style="font-weight: 800; text-align: left; padding-left: 20px;">${nome}</td>
+                        <td>${dados.acertos}/${dados.total}</td>
+                        <td><span class="badge ${badge}">${pct.toFixed(0)}%</span></td>
+                        <td style="font-weight: 700;">${
+                            pct >= 90 ? '🏆 Excelente' :
+                            pct >= 75 ? '✅ Bom' :
+                            pct >= 60 ? '⚠️ Regular' :
+                            '❌ Precisa melhorar'
+                        }</td>
+                    </tr>`;
+                }).join('')}
+            </tbody>
+        </table>
+        
+        <h4 style="margin-top: 40px; margin-bottom: 20px; font-size: 20px; font-weight: 800;">✈️ EPCAr - Desempenho por Disciplina</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>Disciplina</th>
+                    <th>Acertos</th>
+                    <th>Percentual</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${Object.entries(ultimoEP.disciplinas).map(([nome, dados]) => {
+                    const pct = (dados.acertos / dados.total * 100);
+                    let badge = 'ruim';
+                    if (pct >= 90) badge = 'excelente';
+                    else if (pct >= 75) badge = 'bom';
+                    else if (pct >= 60) badge = 'regular';
+                    
+                    return `<tr>
+                        <td style="font-weight: 800; text-align: left; padding-left: 20px;">${nome}</td>
+                        <td>${dados.acertos}/${dados.total}</td>
+                        <td><span class="badge ${badge}">${pct.toFixed(0)}%</span></td>
+                        <td style="font-weight: 700;">${
+                            pct >= 90 ? '🏆 Excelente' :
+                            pct >= 75 ? '✅ Bom' :
+                            pct >= 60 ? '⚠️ Regular' :
+                            '❌ Precisa melhorar'
+                        }</td>
+                    </tr>`;
+                }).join('')}
+            </tbody>
+        </table>
+        
+        <div class="disciplinas-detalhes">
+            <h5>📘 Composição das Áreas de Conhecimento</h5>
+            <ul>
+                <li><strong>Estudos Sociais:</strong> História + Geografia</li>
+                <li><strong>Ciências:</strong> Física + Química + Biologia</li>
+            </ul>
+        </div>
+    </div>`;
+}
+
+// CN DETALHADO
+function gerarDetalheCN() {
+    let html = `<div class="card">
+        <h3>🎯 Colégio Naval - Análise Detalhada</h3>
+        <p class="card-subtitle">Histórico completo de ${DATAS_CN.length} simulados</p>
+        
+        <div class="disciplinas-detalhes" style="margin-bottom: 30px;">
+            <h5>📋 Estrutura do Simulado CN</h5>
+            <ul>
+                <li><strong>Total:</strong> 90 questões</li>
+                <li><strong>Português:</strong> 15 questões</li>
+                <li><strong>Matemática:</strong> 15 questões</li>
+                <li><strong>Estudos Sociais:</strong> 20 questões (História: 10 + Geografia: 10)</li>
+                <li><strong>Ciências:</strong> 30 questões (Física: 10 + Química: 10 + Biologia: 10)</li>
+                <li><strong>Inglês:</strong> 10 questões</li>
+            </ul>
+        </div>
+        
+        <table>
+        <thead><tr>
+            <th>Data</th>
+            <th>Português<br>(15q)</th>
+            <th>Matemática<br>(15q)</th>
+            <th>História<br>(10q)</th>
+            <th>Geografia<br>(10q)</th>
+            <th>Física<br>(10q)</th>
+            <th>Química<br>(10q)</th>
+            <th>Biologia<br>(10q)</th>
+            <th>Inglês<br>(10q)</th>
+            <th>Média</th>
+        </tr></thead>
+        <tbody>`;
+    
+    DATAS_CN.forEach((data, idx) => {
+        const s = SIMULADOS_CN[data][raAtual];
+        if (!s) {
+            html += `<tr><td colspan="10" style="text-align:center; color:#9ca3af;">Simulado não realizado</td></tr>`;
+            return;
+        }
+        
+        html += `<tr><td style="font-weight: 800;">${data}<br>Sim. ${idx+1}</td>`;
+        
+        ['Português', 'Matemática', 'História', 'Geografia', 'Física', 'Química', 'Biologia', 'Inglês'].forEach(disc => {
+            const d = s.disciplinas[disc];
+            const pct = (d.acertos / d.total * 100);
+            let badgeClass = 'ruim';
+            if (pct >= 90) badgeClass = 'excelente';
+            else if (pct >= 75) badgeClass = 'bom';
+            else if (pct >= 60) badgeClass = 'regular';
+            
+            html += `<td><span class="badge ${badgeClass}">${d.acertos}/${d.total}</span><br><small style="font-weight: 700;">${pct.toFixed(0)}%</small></td>`;
+        });
+        
+        let mediaClass = 'ruim';
+        if (s.media >= 9) mediaClass = 'excelente';
+        else if (s.media >= 7.4) mediaClass = 'bom';
+        else if (s.media >= 5) mediaClass = 'regular';
+        
+        html += `<td><span class="badge ${mediaClass}" style="font-size: 18px;">${s.media.toFixed(1)}</span></td>`;
+        html += '</tr>';
+    });
+    
+    html += '</tbody></table></div>';
+    return html;
+}
+
+// EPCAR DETALHADO
+function gerarDetalheEPCAr() {
+    let html = `<div class="card">
+        <h3>✈️ EPCAr - Análise Detalhada</h3>
+        <p class="card-subtitle">Histórico completo de ${DATAS_EPCAR.length} simulados</p>
+        
+        <div class="disciplinas-detalhes" style="margin-bottom: 30px;">
+            <h5>📋 Estrutura do Simulado EPCAr</h5>
+            <ul>
+                <li><strong>Total:</strong> 48 questões</li>
+                <li><strong>Português:</strong> 12 questões</li>
+                <li><strong>Matemática:</strong> 12 questões</li>
+                <li><strong>Física:</strong> 8 questões (da área de Ciências)</li>
+                <li><strong>Química:</strong> 8 questões (da área de Ciências)</li>
+                <li><strong>Inglês:</strong> 8 questões</li>
+            </ul>
+        </div>
+        
+        <table>
+        <thead><tr>
+            <th>Data</th>
+            <th>Português<br>(12q)</th>
+            <th>Matemática<br>(12q)</th>
+            <th>Física<br>(8q)</th>
+            <th>Química<br>(8q)</th>
+            <th>Inglês<br>(8q)</th>
+            <th>Média</th>
+        </tr></thead>
+        <tbody>`;
+    
+    DATAS_EPCAR.forEach((data, idx) => {
+        const s = SIMULADOS_EPCAR[data][raAtual];
+        if (!s) {
+            html += `<tr><td colspan="7" style="text-align:center; color:#9ca3af;">Simulado não realizado</td></tr>`;
+            return;
+        }
+        
+        html += `<tr><td style="font-weight: 800;">${data}<br>Sim. ${idx+1}</td>`;
+        
+        ['Português', 'Matemática', 'Física', 'Química', 'Inglês'].forEach(disc => {
+            const d = s.disciplinas[disc];
+            const pct = (d.acertos / d.total * 100);
+            let badgeClass = 'ruim';
+            if (pct >= 90) badgeClass = 'excelente';
+            else if (pct >= 75) badgeClass = 'bom';
+            else if (pct >= 60) badgeClass = 'regular';
+            
+            html += `<td><span class="badge ${badgeClass}">${d.acertos}/${d.total}</span><br><small style="font-weight: 700;">${pct.toFixed(0)}%</small></td>`;
+        });
+        
+        let mediaClass = 'ruim';
+        if (s.media >= 9) mediaClass = 'excelente';
+        else if (s.media >= 7) mediaClass = 'bom';
+        else if (s.media >= 5) mediaClass = 'regular';
+        
+        html += `<td><span class="badge ${mediaClass}" style="font-size: 18px;">${s.media.toFixed(1)}</span></td>`;
+        html += '</tr>';
+    });
+    
+    html += '</tbody></table></div>';
+    return html;
+}
+
+// EVOLUÇÃO
+function gerarEvolucao() {
+    let html = `<div class="card">
+        <h3>📈 Evolução de Desempenho</h3>
+        <p class="card-subtitle">Gráficos comparativos de progresso</p>
+        
+        <h4 style="margin: 30px 0 20px; font-size: 20px; font-weight: 800;">🎯 Colégio Naval</h4>
+        <div class="chart-container">
+            <canvas id="chartCN"></canvas>
+        </div>
+        
+        <h4 style="margin: 30px 0 20px; font-size: 20px; font-weight: 800;">✈️ EPCAr</h4>
+        <div class="chart-container">
+            <canvas id="chartEP"></canvas>
+        </div>
+    </div>`;
+    
+    html += gerarComparativoIndiceCorrecao();
+    return html;
+}
+
+function gerarComparativoIndiceCorrecao() {
+    let html = `<div class="card">
+        <h3>📊 Comparativo - Índice de Correção</h3>
+        <p class="card-subtitle">Diferença percentual entre simulados consecutivos</p>
+        
+        <div class="disciplinas-detalhes" style="margin-bottom: 20px;">
+            <h5>ℹ️ Como interpretar</h5>
+            <ul>
+                <li><strong>Positivo (+):</strong> Houve melhora no desempenho</li>
+                <li><strong>Negativo (-):</strong> Houve queda no desempenho</li>
+                <li><strong>pp (pontos percentuais):</strong> Diferença entre as taxas de acerto</li>
+            </ul>
+        </div>
+        
+        <h4 style="margin: 25px 0 15px; font-size: 18px; font-weight: 800;">🎯 Colégio Naval</h4>
+        <table>
+        <thead><tr>
+            <th>Simulado</th>
+            <th>Português</th>
+            <th>Matemática</th>
+            <th>História</th>
+            <th>Geografia</th>
+            <th>Física</th>
+            <th>Química</th>
+            <th>Biologia</th>
+            <th>Inglês</th>
+        </tr></thead>
+        <tbody>`;
+    
+    DATAS_CN.forEach((data, idx) => {
+        const atual = SIMULADOS_CN[data][raAtual];
+        if (!atual) return;
+        
+        html += `<tr><td style="font-weight: 800;">${data}<br>Sim. ${idx+1}</td>`;
+        
+        ['Português', 'Matemática', 'História', 'Geografia', 'Física', 'Química', 'Biologia', 'Inglês'].forEach(disc => {
+            if (idx > 0) {
+                const anterior = SIMULADOS_CN[DATAS_CN[idx-1]][raAtual];
+                if (anterior) {
+                    const pctAtual = (atual.disciplinas[disc].acertos / atual.disciplinas[disc].total * 100);
+                    const pctAnt = (anterior.disciplinas[disc].acertos / anterior.disciplinas[disc].total * 100);
+                    const d = pctAtual - pctAnt;
+                    const ic = d > 0 ? `+${d.toFixed(1)}` : d.toFixed(1);
+                    const badgeClass = d > 0 ? 'excelente' : d < 0 ? 'ruim' : 'regular';
+                    html += `<td><span class="badge ${badgeClass}">${ic}</span><br><small style="font-weight: 700;">∆: ${d.toFixed(1)}pp</small></td>`;
+                } else {
+                    html += '<td>-</td>';
+                }
+            } else {
+                html += '<td>-</td>';
+            }
+        });
+        html += '</tr>';
+    });
+    
+    html += `</tbody></table>
+        
+        <h4 style="margin: 35px 0 15px; font-size: 18px; font-weight: 800;">✈️ EPCAr</h4>
+        <table>
+        <thead><tr>
+            <th>Simulado</th>
+            <th>Português</th>
+            <th>Matemática</th>
+            <th>Física</th>
+            <th>Química</th>
+            <th>Inglês</th>
+        </tr></thead>
+        <tbody>`;
+    
+    DATAS_EPCAR.forEach((data, idx) => {
+        const atual = SIMULADOS_EPCAR[data][raAtual];
+        if (!atual) return;
+        
+        html += `<tr><td style="font-weight: 800;">${data}<br>Sim. ${idx+1}</td>`;
+        
+        ['Português', 'Matemática', 'Física', 'Química', 'Inglês'].forEach(disc => {
+            if (idx > 0) {
+                const anterior = SIMULADOS_EPCAR[DATAS_EPCAR[idx-1]][raAtual];
+                if (anterior) {
+                    const pctAtual = (atual.disciplinas[disc].acertos / atual.disciplinas[disc].total * 100);
+                    const pctAnt = (anterior.disciplinas[disc].acertos / anterior.disciplinas[disc].total * 100);
+                    const d = pctAtual - pctAnt;
+                    const ic = d > 0 ? `+${d.toFixed(1)}` : d.toFixed(1);
+                    const badgeClass = d > 0 ? 'excelente' : d < 0 ? 'ruim' : 'regular';
+                    html += `<td><span class="badge ${badgeClass}">${ic}</span><br><small style="font-weight: 700;">∆: ${d.toFixed(1)}pp</small></td>`;
+                } else {
+                    html += '<td>-</td>';
+                }
+            } else {
+                html += '<td>-</td>';
+            }
+        });
+        html += '</tr>';
+    });
+    
+    html += '</tbody></table></div>';
+    return html;
+}
+
+// PLANO DE ESTUDOS
+function gerarPlano() {
+    const ultimo = SIMULADOS_CN[DATAS_CN[DATAS_CN.length-1]][raAtual];
+    const discs = {};
+    
+    if (ultimo) {
+        Object.entries(ultimo.disciplinas).forEach(([nome, dados]) => {
+            discs[nome] = (dados.acertos / dados.total * 100).toFixed(1);
+        });
+    }
+    
+    const discOrd = Object.entries(discs).sort((a, b) => parseFloat(a[1]) - parseFloat(b[1]));
+    const piores = discOrd.slice(0, 3);
+    
+    let html = `<div class="card"><h3>📚 Plano de Estudos Personalizado</h3>
+    <p class="card-subtitle">Baseado no seu desempenho no último simulado</p>
+    
+    <div class="resumo-box">
+        <h4>🎯 Disciplinas Prioritárias (precisam de mais atenção)</h4>`;
+    
+    piores.forEach(([disc, pct], idx) => {
+        html += `<div class="prioridade-badge" style="display: block; margin: 10px 0;">
+            ${idx+1}. <b>${disc}</b>: ${pct}% - PRIORIDADE ${idx === 0 ? 'MÁXIMA' : idx === 1 ? 'ALTA' : 'MÉDIA'}
+        </div>`;
+    });
+    
+    html += `</div>
+    
+    <div class="disciplinas-detalhes">
+        <h5>📖 Áreas de Conhecimento - Distribuição de Estudos</h5>
+        <ul>
+            <li><strong>Estudos Sociais (História + Geografia):</strong> 1h por dia, alternando entre as disciplinas</li>
+            <li><strong>Ciências (Física + Química + Biologia):</strong> 1h30 por dia, focando nas disciplinas prioritárias</li>
+            <li><strong>Matemática:</strong> 2h por dia (maior peso nas provas)</li>
+            <li><strong>Português:</strong> Sempre presente na grade diária</li>
+            <li><strong>Inglês:</strong> 1h por dia, com prática constante</li>
+        </ul>
+    </div>
+    
+    <h4 style="margin-top: 35px; font-size: 18px; font-weight: 700; color: #374151;">📅 Grade Semanal</h4>
+    <table>
+        <thead><tr><th>Dia</th><th>13:30-15:30<br>(2h)</th><th>15:45-17:45<br>(2h)</th><th>17:45-18:45<br>(1h)</th><th>19:00-20:30<br>(1h30)</th><th>20:30-21:30<br>(1h)</th></tr></thead>
+        <tbody>`;
+    
+    const dias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+    const ciencias = ['Física', 'Química', 'Biologia', 'Física', 'Química'];
+    const sociais = ['História', 'Geografia', 'História', 'Geografia', 'Revisão Estudos Sociais'];
+    
+    dias.forEach((dia, idx) => {
+        const prioridade = piores[idx % piores.length][0];
+        html += `<tr>
+            <td style="font-weight: 800;">${dia}</td>
+            <td style="background: ${piores.some(p => p[0] === 'Matemática') ? '#fee2e2' : '#fff'}"><b>Matemática</b></td>
+            <td style="background: ${piores.some(p => p[0] === prioridade) ? '#fee2e2' : '#fff'}"><b>${prioridade}</b></td>
+            <td><b>Inglês</b></td>
+            <td><b>${ciencias[idx]}</b><br><small style="font-size: 11px; color: #6b7280;">(Ciências)</small></td>
+            <td><b>${sociais[idx]}</b><br><small style="font-size: 11px; color: #6b7280;">(Est. Sociais)</small></td>
+        </tr>`;
+    });
+    
+    html += `<tr>
+            <td style="font-weight: 800;">Sábado</td>
+            <td colspan="5" style="text-align:center; background: #fef3c7; font-weight: 800;">SIMULADO COMPLETO • 08:00-13:00 (5h) • CN: 90q | EPCAr: 48q</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 800;">Domingo</td>
+            <td colspan="5" style="text-align:center; background: #d1fae5; font-weight: 800;">Correção do Simulado + Revisão das Disciplinas Prioritárias + Descanso</td>
+        </tr>
+    </tbody></table>
+    
+    <div style="background: #f9fafb; padding: 25px; border-radius: 16px; margin-top: 25px; border: 2px solid #e5e7eb;">
+        <h4 style="font-size: 16px; font-weight: 800; margin-bottom: 15px;">💡 Observações Importantes</h4>
+        <ul style="margin-left: 25px; line-height: 2;">
+            <li>Células em <b style="color: #ef4444;">vermelho</b> = disciplinas prioritárias (maior atenção)</li>
+            <li><b>Estudos Sociais:</b> alterna entre História e Geografia durante a semana</li>
+            <li><b>Ciências:</b> foco maior em Física e Química (aparecem no EPCAr), mas sem esquecer Biologia</li>
+            <li>Foco extra de 30min/dia nas 3 piores disciplinas</li>
+            <li>Sábado: simulado cronometrado em condições reais (08:00-13:00)</li>
+            <li>Domingo: manhã para correção detalhada, tarde/noite para descanso</li>
+            <li>Sono mínimo: 8 horas diárias</li>
+            <li>Exercícios físicos: 30 minutos por dia</li>
+        </ul>
+    </div>
+    </div>`;
+    
+    return html;
+}
+
+function criarGraficoCN() {
+    const ms = DATAS_CN.map(d => SIMULADOS_CN[d][raAtual]?.media);
+    if (document.getElementById('chartCN')) {
+        charts.cn = new Chart(document.getElementById('chartCN'), {
+            type: 'line',
+            data: {
+                labels: DATAS_CN.map((d,i) => [`Simulado ${i+1}`, d]),
+                datasets: [{
+                    label: 'Suas Notas',
+                    data: ms,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102,126,234,0.1)',
+                    borderWidth: 4,
+                    fill: true,
+                    pointRadius: 8,
+                    pointHoverRadius: 10,
+                    pointBackgroundColor: '#667eea',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    tension: 0.4
+                }, {
+                    label: 'Nota de Corte (7.4)',
+                    data: Array(5).fill(7.4),
+                    borderColor: '#10b981',
+                    borderWidth: 3,
+                    borderDash: [10,5],
+                    pointRadius: 0
+                }, {
+                    label: 'Mínimo (5.0)',
+                    data: Array(5).fill(5.0),
+                    borderColor: '#ef4444',
+                    borderWidth: 3,
+                    borderDash: [10,5],
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            stepSize: 1,
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        grid: { color: '#e5e7eb' }
+                    },
+                    x: {
+                        ticks: { font: { size: 13, weight: 'bold' } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: { size: 14, weight: 'bold' },
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleFont: { size: 15, weight: 'bold' },
+                        bodyFont: { size: 14 },
+                        padding: 15,
+                        cornerRadius: 8
+                    }
+                }
+            }
+        });
+    }
+}
+
+function criarGraficoEPCAr() {
+    const ms = DATAS_EPCAR.map(d => SIMULADOS_EPCAR[d][raAtual]?.media);
+    if (document.getElementById('chartEP')) {
+        charts.ep = new Chart(document.getElementById('chartEP'), {
+            type: 'line',
+            data: {
+                labels: DATAS_EPCAR.map((d,i) => [`Simulado ${i+1}`, d]),
+                datasets: [{
+                    label: 'Suas Notas',
+                    data: ms,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16,185,129,0.1)',
+                    borderWidth: 4,
+                    fill: true,
+                    pointRadius: 8,
+                    pointHoverRadius: 10,
+                    pointBackgroundColor: '#10b981',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    tension: 0.4
+                }, {
+                    label: 'Nota de Corte (7.0)',
+                    data: Array(5).fill(7.0),
+                    borderColor: '#667eea',
+                    borderWidth: 3,
+                    borderDash: [10,5],
+                    pointRadius: 0
+                }, {
+                    label: 'Mínimo (5.0)',
+                    data: Array(5).fill(5.0),
+                    borderColor: '#ef4444',
+                    borderWidth: 3,
+                    borderDash: [10,5],
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            stepSize: 1,
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        grid: { color: '#e5e7eb' }
+                    },
+                    x: {
+                        ticks: { font: { size: 13, weight: 'bold' } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: { size: 14, weight: 'bold' },
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleFont: { size: 15, weight: 'bold' },
+                        bodyFont: { size: 14 },
+                        padding: 15,
+                        cornerRadius: 8
+                    }
+                }
+            }
+        });
+    }
+}
+    </script>
+</body>
+</html>
